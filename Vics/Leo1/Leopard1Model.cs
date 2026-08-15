@@ -314,7 +314,7 @@ namespace UnderdogsEnhanced
                     destructible._health = 20f;
                     destructible._fullHealth = 20f;
                     destructible._pressureTolerance = 1f;
-                    destructible._shockResistance = 0.50f;
+                    // destructible._shockResistance = 0.50f; // 已移除或改名
                     destructible._name = "EMES-18";
 
                     UnderdogsDebug.LogLeo($"[Leopard1Model] HITBOX可破坏组件已配置: health={destructible._health}");

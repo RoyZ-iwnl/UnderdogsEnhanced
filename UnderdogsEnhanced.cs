@@ -16,7 +16,7 @@ using TMPro;
 using Reticle;
 using HarmonyLib;
 
-[assembly: MelonInfo(typeof(UnderdogsEnhancedMod), "Underdogs Enhanced", "1.5.0-beta.5.1", "RoyZ;Based on ATLAS work")]
+[assembly: MelonInfo(typeof(UnderdogsEnhancedMod), "Underdogs Enhanced", "1.5.1-beta", "RoyZ;Based on ATLAS work")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 
 namespace UnderdogsEnhanced
@@ -71,6 +71,7 @@ namespace UnderdogsEnhanced
             Bmp1Main.Config(cfg);
             Brdm2Main.Config(cfg);
             MarderMain.Config(cfg);
+            LuchsMain.Config(cfg);
             LeopardMain.Config(cfg);
             Btr70Main.Config(cfg);
             Pt76Main.Config(cfg);
@@ -267,6 +268,7 @@ namespace UnderdogsEnhanced
                                 MarderSpikeSystem.TryApply(vic, milan_info);
                             }
                         }
+                            LuchsMain.Apply(vic);
                             LeopardMain.Apply(vic);
                             Brdm2Main.Apply(vic);
                             Btr70Main.Apply(vic);

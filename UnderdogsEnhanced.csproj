@@ -149,6 +149,8 @@
     <Compile Include="Vics\Marder\MarderSpikeTrackingDimensions.cs" />
     <Compile Include="Vics\Marder\SpikeInfraredTracker.cs" />
     <Compile Include="Vics\Marder\SpikeTopAttackTracker.cs" />
+    <!-- Vics\Luchs -->
+    <Compile Include="Vics\Luchs\LuchsMain.cs" />
       <!-- Vics\Leo1 -->
       <Compile Include="Vics\Leo1\LeopardMain.cs" />
       <Compile Include="Vics\Leo1\Leopard1Ammo.cs" />
