@@ -73,6 +73,7 @@ namespace UnderdogsEnhanced
         {
             return vehicle != null
                 && MarderMain.marder_enabled.Value
+                && MarderMain.marder_cannon_conversion.Value
                 && MarderMain.Is35mmSelected()
                 && MarderMain.IsSupportedVariant(vehicle.FriendlyName);
         }
