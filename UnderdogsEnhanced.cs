@@ -16,7 +16,7 @@ using TMPro;
 using Reticle;
 using HarmonyLib;
 
-[assembly: MelonInfo(typeof(UnderdogsEnhancedMod), "Underdogs Enhanced", "1.5.1-beta.1", "RoyZ;Based on ATLAS work")]
+[assembly: MelonInfo(typeof(UnderdogsEnhancedMod), "Underdogs Enhanced", "1.5.2", "RoyZ;Based on ATLAS work")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 
 namespace UnderdogsEnhanced
@@ -78,7 +78,6 @@ namespace UnderdogsEnhanced
             T64Main.Config(cfg);
             T54aMain.Config(cfg);
             T34Main.Config(cfg);
-            UERepairMain.Config(cfg);
             Marder25mmLowRateAudio.Initialize();
          }
 
@@ -92,8 +91,6 @@ namespace UnderdogsEnhanced
 #if DEBUG
             UnderdogsDebug.HandleDebugKeys();
 #endif
-            if (UERepairMain.repair_enabled.Value)
-                UERepairMain.HandleRepairHotkey();
         }
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
@@ -113,23 +110,13 @@ namespace UnderdogsEnhanced
             bool hasVehicleFeaturesEnabled = HasAnyVehicleFeatureEnabled();
 
             if (!hasVehicleFeaturesEnabled)
-            {
-                if (UECommonUtil.IsPrimaryMenuScene(sceneName))
-                    UEResourceController.ReleaseVanillaDonorAssets();
-
                 return;
-            }
 
             UEResourceController.LoadStaticAssets();
             EMES18Optic.LoadStaticAssets();
 
-            if (UECommonUtil.IsPrimaryMenuScene(sceneName))
-            {
-                // 主菜单阶段只做轻量静态资源准备和 donor 引用释放。
-                // 不要在这里预热 donor；预热链会进入同步 Addressables.WaitForCompletion()，
-                // 在战斗场景退出到菜单的切换窗口里已验证会卡住主线程。
-                UEResourceController.ReleaseVanillaDonorAssets();
-            }
+            // Donor asset release is handled by VanillaAssetUtil's
+            // AssetPrefabReferenceDatabase; no manual release at menu transition.
 
             if (UECommonUtil.IsMenuScene(sceneName)) return;
 

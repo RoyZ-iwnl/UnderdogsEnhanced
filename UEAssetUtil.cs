@@ -1,38 +1,48 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using GHPC.Equipment.Optics;
-using GHPC.Mission;
 using GHPC.Vehicle;
 using Reticle;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
+using VanillaAssetUtil.AssetUtil;
 
 namespace UnderdogsEnhanced
 {
+    /// <summary>
+    /// Thin wrapper around VanillaAssetUtil's AssetUtilApi.
+    /// Asset lifetime (loading and release) is managed by VanillaAssetUtil's
+    /// AssetPrefabReferenceDatabase; UE code should not call ReleaseAsset directly.
+    /// </summary>
     internal static class UEAssetUtil
     {
-        private static UnitPrefabLookupScriptable.UnitPrefabMetadata[] lookupAllUnits;
-        private static readonly List<AssetReference> loadedAssetReferences = new List<AssetReference>();
-        private static readonly HashSet<string> prewarmedVehicleKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// Load a vanilla vehicle prefab via VanillaAssetUtil.
+        /// Pass temp=true (default) for donors that are only needed during scene
+        /// initialisation; they will be released automatically at GameState.GameReady
+        /// (lowest priority) once all modification passes are complete.
+        /// Pass temp=false only for assets that must survive for the full scene lifetime.
+        /// </summary>
+        internal static Vehicle LoadVanillaVehicle(string name, bool temp = true)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return null;
+
+            return AssetUtilApi.LoadVanillaVehicle(name, temp);
+        }
 
         /// <summary>
-        /// 预热原生载具资源，加载 prefab 并预热指定路径下的组件。
+        /// Load a vanilla vehicle and walk its hierarchy to pre-resolve components
+        /// on the given probe paths. This avoids lazy-load hitches at first use.
+        /// VanillaAssetUtil deduplicates by AssetReference identity, so calling this
+        /// more than once for the same vehicle name is safe and cheap after the first
+        /// load.
         /// </summary>
-        /// <param name="name">载具注册名（UnitPrefabLookupScriptable 中的 metadata.Name，如 "MARDER1A2"、"M60A3TTS"、"M1IP"）</param>
-        /// <param name="probePaths">要预热的子物体路径数组，用于预热特定组件（如光学、热成像等）</param>
-        /// <returns>加载的 Vehicle 实例，已预热或 null</returns>
-        /// <example>
-        /// UEAssetUtil.PrewarmVanillaVehicle("MARDER1A2", new[] { "Marder1A1_rig/hull/turret/FLIR", "FLIR" });
-        /// UEAssetUtil.PrewarmVanillaVehicle("M60A3TTS", new[] { "Turret Scripts/Sights/FLIR" });
-        /// UEAssetUtil.LoadVanillaVehicle("M1IP"); // 仅加载不预热特定路径
-        /// </example>
         internal static Vehicle PrewarmVanillaVehicle(string name, string[] probePaths = null)
         {
             if (string.IsNullOrWhiteSpace(name))
                 return null;
 
-            Vehicle vehicle = LoadVanillaVehicle(name);
+            Vehicle vehicle = AssetUtilApi.LoadVanillaVehicle(name, temp: true);
             if (vehicle == null)
             {
 #if DEBUG
@@ -40,10 +50,6 @@ namespace UnderdogsEnhanced
 #endif
                 return null;
             }
-
-            string cacheKey = name;
-            if (prewarmedVehicleKeys.Contains(cacheKey))
-                return vehicle;
 
             try
             {
@@ -63,7 +69,8 @@ namespace UnderdogsEnhanced
                         Transform probe = vehicle.transform.Find(probePath);
                         if (probe == null)
                         {
-                            probe = vehicle.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t != null && string.Equals(t.name, probePath, StringComparison.OrdinalIgnoreCase));
+                            probe = vehicle.GetComponentsInChildren<Transform>(true)
+                                .FirstOrDefault(t => t != null && string.Equals(t.name, probePath, StringComparison.OrdinalIgnoreCase));
                         }
 
                         if (probe != null)
@@ -75,10 +82,13 @@ namespace UnderdogsEnhanced
                     }
                 }
 
-                prewarmedVehicleKeys.Add(cacheKey);
-
 #if DEBUG
-                UnderdogsDebug.Log($"[Assets] Prewarmed vanilla donor: {name} | transforms={(transforms != null ? transforms.Length : 0)} optics={(optics != null ? optics.Length : 0)} reticles={(meshes != null ? meshes.Length : 0)} probes={resolvedProbes}/{(probePaths != null ? probePaths.Length : 0)}");
+                UnderdogsDebug.Log(
+                    $"[Assets] Prewarmed vanilla donor: {name} | " +
+                    $"transforms={(transforms != null ? transforms.Length : 0)} " +
+                    $"optics={(optics != null ? optics.Length : 0)} " +
+                    $"reticles={(meshes != null ? meshes.Length : 0)} " +
+                    $"probes={resolvedProbes}/{(probePaths != null ? probePaths.Length : 0)}");
 #endif
             }
             catch (Exception ex)
@@ -89,48 +99,11 @@ namespace UnderdogsEnhanced
             return vehicle;
         }
 
-        internal static Vehicle LoadVanillaVehicle(string name)
-        {
-            if (lookupAllUnits == null)
-            {
-                var lookup = Resources.FindObjectsOfTypeAll<UnitPrefabLookupScriptable>().FirstOrDefault();
-                lookupAllUnits = lookup != null ? lookup.AllUnits : null;
-            }
-
-            if (lookupAllUnits == null)
-                return null;
-
-            var metadata = lookupAllUnits.FirstOrDefault(o => o != null && string.Equals(o.Name, name, StringComparison.OrdinalIgnoreCase));
-            if (metadata == null || metadata.PrefabReference == null)
-                return null;
-
-            AssetReference prefabRef = metadata.PrefabReference;
-            if (prefabRef.Asset == null)
-            {
-                if (!loadedAssetReferences.Contains(prefabRef))
-                    loadedAssetReferences.Add(prefabRef);
-
-                // 同步 Addressables 加载点。调用方必须保证场景状态稳定，
-                // 不能放在退菜单这类敏感切换窗口里阻塞主线程。
-                var loaded = prefabRef.LoadAssetAsync<GameObject>().WaitForCompletion();
-                return loaded != null ? loaded.GetComponent<Vehicle>() : null;
-            }
-
-            return (prefabRef.Asset as GameObject)?.GetComponent<Vehicle>();
-        }
-
-        internal static void ReleaseVanillaAssets()
-        {
-            foreach (var prefabRef in loadedAssetReferences)
-            {
-                try { prefabRef.ReleaseAsset(); }
-                catch { }
-            }
-
-            loadedAssetReferences.Clear();
-            prewarmedVehicleKeys.Clear();
-        }
-
+        /// <summary>
+        /// Instantiate a copy of a source GameObject in the inactive state.
+        /// The caller owns the clone and is responsible for destroying it.
+        /// This helper does not interact with Addressables.
+        /// </summary>
         internal static GameObject CloneInactive(GameObject source, string cloneName = null)
         {
             if (source == null) return null;

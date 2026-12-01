@@ -18,7 +18,6 @@ namespace UnderdogsEnhanced
         public const bool DEBUG_LRF = true;      // LRF 改装日志
         public const bool DEBUG_LEO = false;      // [Leopard1] Spawn转换与模型改装日志
         public const bool DEBUG_SPIKE = false;   // [Marder Spike] 导弹系统日志
-        public const bool DEBUG_REPAIR = false;  // [Repair] 修复功能日志
 
         // 条件日志方法
         public static void Log(string msg)
@@ -69,11 +68,6 @@ namespace UnderdogsEnhanced
         public static void LogSpikeWarning(string msg)
         {
             if (DEBUG_SPIKE) MelonLogger.Warning(msg);
-        }
-
-        public static void LogRepair(string msg)
-        {
-            if (DEBUG_REPAIR) MelonLogger.Msg(msg);
         }
 
         // SPIKE 锁定半径配置
@@ -207,7 +201,6 @@ namespace UnderdogsEnhanced
         public const bool DEBUG_LRF = false;
         public const bool DEBUG_LEO = false;
         public const bool DEBUG_SPIKE = false;
-        public const bool DEBUG_REPAIR = false;
 
         public static void Log(string msg) { }
         public static void LogTiming(string msg) { }
@@ -217,7 +210,6 @@ namespace UnderdogsEnhanced
         public static void LogEMESWarning(string msg) { }
         public static void LogSpike(string msg) { }
         public static void LogSpikeWarning(string msg) { }
-        public static void LogRepair(string msg) { }
         public static void LogLRF(string msg) { }
         public static void LogLeo(string msg) { }
         public static void LogLeoWarning(string msg) { }

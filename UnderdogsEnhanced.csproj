@@ -119,6 +119,11 @@
       <HintPath>E:\SteamLibrary\steamapps\common\Gunner HEAT PC\Bin\GHPC_Data\Managed\Unity.ResourceManager.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="VanillaAssetUtil, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>E:\SteamLibrary\steamapps\common\Gunner HEAT PC\Bin\Mods\VanillaAssetUtil.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="UnderdogsEnhanced.cs" />
@@ -169,8 +174,6 @@
     <!-- Vics\T34 -->
     <Compile Include="Vics\T34\T34Main.cs" />
     <!-- UERepair -->
-    <Compile Include="UERepair\RepairMain.cs" />
-    <Compile Include="UERepair\RepairUtils.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

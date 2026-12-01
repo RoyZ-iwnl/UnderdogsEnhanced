@@ -153,13 +153,15 @@ namespace UnderdogsEnhanced
             "MainMenu2-1_Scene",
             "LOADER_MENU",
             "LOADER_INITIAL",
-            "t64_menu"
+            "t64_menu",
+            "leo2_menu"
         };
         internal static readonly HashSet<string> PrimaryMenuScenes = new HashSet<string>(StringComparer.Ordinal)
         {
             "MainMenu2_Scene",
             "MainMenu2-1_Scene",
-            "t64_menu"
+            "t64_menu",
+            "leo2_menu"
         };
 
         private static ImpactEffectsDatabaseScriptable s_impactFxDb;
@@ -813,7 +815,7 @@ namespace UnderdogsEnhanced
             foreach (MeshRenderer mrend in parent.GetComponentsInChildren<MeshRenderer>(includeInactive: false))
             {
                 if (mrend == null) continue;
-                foreach (Material mat in mrend.materials)
+                foreach (Material mat in mrend.sharedMaterials)
                 {
                     if (mat == null) continue;
                     Shader flirShader = Shader.Find("Standard (FLIR)");

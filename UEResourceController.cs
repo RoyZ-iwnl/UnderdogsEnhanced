@@ -9,6 +9,7 @@ using MelonLoader.Utils;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VanillaAssetUtil.AssetUtil;
 
 namespace UnderdogsEnhanced
 {
@@ -126,7 +127,10 @@ namespace UnderdogsEnhanced
         internal static void ReleaseVanillaDonorAssets()
         {
             Initialize();
-            UEAssetUtil.ReleaseVanillaAssets();
+            // Donor asset lifetime is now managed by VanillaAssetUtil's
+            // AssetPrefabReferenceDatabase. Temp donors are released automatically
+            // at GameState.GameReady (lowest priority); non-temp donors are released
+            // on the following scene load. No manual release needed here.
         }
 
         internal static GameObject GetLimitedLrfRangeReadoutTemplate()
@@ -325,7 +329,7 @@ namespace UnderdogsEnhanced
 
         private static void LoadSharedDynamicAssets()
         {
-            Vehicle m1ip = UEAssetUtil.LoadVanillaVehicle("M1IP");
+            Vehicle m1ip = AssetUtilApi.LoadVanillaVehicle("M1IP", temp: true);
             if (m1ip == null)
                 throw new InvalidOperationException("M1IP PREFAB LOAD FAILED");
 
@@ -406,7 +410,7 @@ namespace UnderdogsEnhanced
 
             Transform flirPost = m60a3.transform.Find(FlirPostPath);
             if (flirPost != null)
-                ThermalFlirPostPrefab = flirPost.gameObject;
+                ThermalFlirPostPrefab = UEAssetUtil.CloneInactive(flirPost.gameObject);
 
             CameraSlot flirSlot = m60a3.transform.Find(FlirSlotPath)?.GetComponent<CameraSlot>();
             if (flirSlot != null)
@@ -423,7 +427,12 @@ namespace UnderdogsEnhanced
 
         private static void UnloadOpticsDynamicAssets()
         {
-            ThermalFlirPostPrefab = null;
+            if (ThermalFlirPostPrefab != null)
+            {
+                GameObject.DestroyImmediate(ThermalFlirPostPrefab);
+                ThermalFlirPostPrefab = null;
+            }
+
             ThermalFlirBlitMaterial = null;
 
             if (ThermalFlirBlitMaterialNoScan != null)
@@ -551,11 +560,11 @@ namespace UnderdogsEnhanced
 
         private static Vehicle LoadM60A3TtsVehicle()
         {
-            Vehicle donor = UEAssetUtil.LoadVanillaVehicle(M60A3TtsPrefabName);
+            Vehicle donor = AssetUtilApi.LoadVanillaVehicle(M60A3TtsPrefabName, temp: true);
             if (donor != null)
                 return donor;
 
-            donor = UEAssetUtil.LoadVanillaVehicle(M60A3TtsFriendlyName);
+            donor = AssetUtilApi.LoadVanillaVehicle(M60A3TtsFriendlyName, temp: true);
             if (donor != null)
                 return donor;
 
